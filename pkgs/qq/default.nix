@@ -184,6 +184,7 @@ else
       libpulseaudio
       nss
       libxdamage
+      libssh2
     ];
 
     dontWrapGApps = true;
