@@ -533,6 +533,25 @@ importers:
       vite:
         specifier: '>=8.2.1'
         version: 8.2.1(@types/node@22.19.21)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)
+    optionalDependencies:
+      sherpa-onnx-darwin-arm64:
+        specifier: 1.13.8
+        version: 1.13.8
+      sherpa-onnx-darwin-x64:
+        specifier: 1.13.8
+        version: 1.13.8
+      sherpa-onnx-linux-arm64:
+        specifier: 1.13.8
+        version: 1.13.8
+      sherpa-onnx-linux-x64:
+        specifier: 1.13.8
+        version: 1.13.8
+      sherpa-onnx-win-ia32:
+        specifier: 1.13.8
+        version: 1.13.8
+      sherpa-onnx-win-x64:
+        specifier: 1.13.8
+        version: 1.13.8
 
   apps/extension:
     dependencies:
@@ -1929,7 +1948,6 @@ packages:
   '@opentelemetry/sdk-trace-base@2.10.0':
     resolution: {integrity: sha512-GuYQQT7QD2EeO8lcZLRQzcbOyhqAzL+6WWTKTU9mSUBYBazkEDl+VrQcXQhbB08OWM9anD1aHleVadzulpOaUQ==}
     engines: {node: ^18.19.0 || >=20.6.0}
-    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
@@ -5264,7 +5282,7 @@ packages:
     hasBin: true
 
   electron-ga4-telemetry@https://codeload.github.com/nexmoe/electron-ga4-telemetry/tar.gz/12e35349b209228930fe42a7e89cd96217d8f3a7:
-    resolution: {gitHosted: true, integrity: sha512-tO1t2GseWVxSO2ZvgzJVkST9saL1psy1zrpjPRQSKUrbqTfHHejDjBnoq2iERG9Pxg0OcDeknsuQF0SsxCGeIA==, tarball: https://codeload.github.com/nexmoe/electron-ga4-telemetry/tar.gz/12e35349b209228930fe42a7e89cd96217d8f3a7}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/nexmoe/electron-ga4-telemetry/tar.gz/12e35349b209228930fe42a7e89cd96217d8f3a7}
     version: 0.3.0
     engines: {node: '>=22'}
     peerDependencies:
