@@ -56,6 +56,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   dontWrapGApps = !stdenv.hostPlatform.isLinux;
 
+  # Need a Metal device, which Nix builds lack.
+  checkFlags = lib.optionals stdenv.hostPlatform.isDarwin [
+    "--skip"
+    "backend::macos::procedural::tests"
+  ];
+
   meta = {
     description = "GPU-accelerated video wallpaper program for wayland compositors and macos";
     homepage = "https://github.com/museslabs/phonto";
