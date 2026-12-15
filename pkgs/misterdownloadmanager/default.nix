@@ -24,16 +24,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "misterdownloadmanager";
-  version = "0.5.2";
+  version = "0.6.0";
 
   src = fetchFromGitHub {
     owner = "anefzaoui";
     repo = "misterdownloadmanager";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-WRBG1npj6+//0YjWooMmw03ngVRkDx1WyhvwOL2+7sc=";
+    hash = "sha256-1IlejZLbuZl7woP4ATbPGfSyoLk2Ql4go/+SsKwZtUw=";
   };
 
-  cargoHash = "sha256-+l1+VATWsXyAD/JRq8tIfED7lIRsfJK95bWhVR6NSGE=";
+  cargoHash = "sha256-3ptVHnK93rNJ3J+PPmBj7/9W/rELq/maHTuyu/vCo4w=";
 
   nativeBuildInputs = [
     pkg-config
