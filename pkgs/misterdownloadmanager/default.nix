@@ -5,12 +5,13 @@
   fetchFromGitHub,
   pkg-config,
   cmake,
-  llvmPackages,
   nasm,
   python3,
+  git,
   openssl,
   aws-lc,
   zlib,
+  zstd,
   dbus,
   libxkbcommon,
   wayland,
@@ -38,17 +39,18 @@ rustPlatform.buildRustPackage (finalAttrs: {
   nativeBuildInputs = [
     pkg-config
     cmake
-    llvmPackages.clang
-    llvmPackages.llvm
     nasm
     python3
     makeWrapper
+    rustPlatform.bindgenHook
+    git
   ];
 
   buildInputs = [
     openssl
     aws-lc
     zlib
+    zstd
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     dbus
@@ -78,7 +80,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     done
   '';
 
-  # 上游测试依赖本地 labserver / 网络，沙箱内不稳定
   doCheck = false;
 
   meta = {
