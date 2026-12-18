@@ -1,7 +1,6 @@
 {
   lib,
   stdenv,
-  rustPlatform,
   fetchFromGitHub,
   pkg-config,
   openssl,
@@ -12,8 +11,17 @@
   freetype,
   wayland,
   zlib,
+  rust-bin,
+  makeRustPlatform,
 }:
 
+let
+  rustToolchain = rust-bin.stable.latest.default;
+  rustPlatform = makeRustPlatform {
+    cargo = rustToolchain;
+    rustc = rustToolchain;
+  };
+in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "postman-gpui";
   version = "0.1.5-unstable-2026-12-17";
