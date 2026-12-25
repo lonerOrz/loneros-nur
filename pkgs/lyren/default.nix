@@ -205,7 +205,7 @@ stdenv.mkDerivation (finalAttrs: {
     homepage = "https://github.com/huxint/lyren";
     changelog = "https://github.com/huxint/lyren/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.mit;
-    platforms = lib.platforms.linux;
+    platforms = [ "x86_64-linux" ];
     mainProgram = "lyren";
     maintainers = with lib.maintainers; [ lonerOrz ];
     sourceProvenance = with lib.sourceTypes; [ fromSource ];

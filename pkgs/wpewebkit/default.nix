@@ -188,15 +188,7 @@ clangStdenv.mkDerivation (finalAttrs: {
     homepage = "https://wpewebkit.org/";
     license = lib.licenses.bsd2;
     # Linux-only: bubblewrap patch and hardcoded Linux tool paths.
-    platforms = lib.intersectLists [
-      "x86_64-linux"
-      "aarch64-linux"
-      "i686-linux"
-      "armv7l-linux"
-      "riscv64-linux"
-      "loongarch64-linux"
-      "powerpc64le-linux"
-    ] libwpe.meta.platforms;
+    platforms = lib.platforms.linux;
     maintainers = [ lib.maintainers.lonerOrz ];
   };
 })
