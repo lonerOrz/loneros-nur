@@ -71,9 +71,7 @@ let
     else
       drv;
 
-  packageScope =
-    (pkgs.extend (lib.composeManyExtensions (import ./overlays { inherit (pkgs) fetchFromGitHub; })))
-    // packages;
+  packageScope = (pkgs.extend (lib.composeManyExtensions (import ./overlays))) // packages;
 
   packages =
     if duplicateNames != [ ] then
