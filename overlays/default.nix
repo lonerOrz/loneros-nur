@@ -1,17 +1,28 @@
-# nixf 2.9.4 does not recognise builtins.getFlake; fetchTree resolves locked inputs.
+{ fetchFromGitHub }:
+
 let
   lock = builtins.fromJSON (builtins.readFile ../flake.lock);
-  sources = builtins.mapAttrs (
-    _: target: fetchTree lock.nodes.${target}.locked
-  ) lock.nodes.root.inputs;
+
+  source =
+    name:
+    let
+      locked = lock.nodes.${lock.nodes.root.inputs.${name}}.locked;
+    in
+    fetchFromGitHub {
+      inherit (locked) owner repo rev;
+      sha256 = locked.narHash;
+    };
+
+  rustOverlay = source "rust-overlay";
+  nixpak = source "nixpak";
 in
 [
-  (import sources.rust-overlay)
+  (import rustOverlay)
 
   (final: prev: {
     nixpakApp = import ../lib/nixpak-apps {
       nixpak = {
-        lib.nixpak = import (sources.nixpak + "/modules");
+        lib.nixpak = import (nixpak + "/modules");
       };
       lib = final.lib;
       pkgs = final;
