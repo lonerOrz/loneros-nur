@@ -218,6 +218,7 @@ class NixEvaluator:
         body = r"""
 let
   packageAttrPath = builtins.concatStringsSep "." packageSegments;
+  flakeSource = flake.outPath;
 
   updateScript =
     if packageAttrs ? updateScript
@@ -354,7 +355,7 @@ let
 
 in
 {
-  inherit name pname version updateArgs updateArgsDerivations srcGitRepoUrl;
+  inherit name pname version updateArgs updateArgsDerivations srcGitRepoUrl flakeSource;
   autoUpdate = rawAutoUpdate;
   hasUpdateScript = updateScript != null;
   updateScript = normalizedUpdateScript;
@@ -615,16 +616,22 @@ def make_update_environment(pkg_name, package_data, script):
     return env
 
 
-def rewrite_repo_path(argument, execution_root):
+def rewrite_repo_path(argument, execution_root, flake_source=None):
     argument = str(argument)
-    old = str(REPO_ROOT.resolve())
-    new = str(Path(execution_root).resolve())
-    if argument == old:
-        return new
-    prefix = old + os.sep
-    if argument.startswith(prefix):
-        return new + argument[len(old) :]
+    roots = [(REPO_ROOT.resolve(), Path(execution_root).resolve())]
+    if flake_source:
+        roots.append((Path(flake_source).resolve(), Path(execution_root).resolve()))
+    for old, new in roots:
+        if argument == str(old):
+            return str(new)
+        prefix = str(old) + os.sep
+        if argument.startswith(prefix):
+            return str(new) + argument[len(str(old)) :]
     return argument
+
+
+def rewrite_command_paths(command, execution_root, flake_source=None):
+    return [rewrite_repo_path(arg, execution_root, flake_source) for arg in command]
 
 
 def patch_updater_url(command, package_data):
@@ -854,7 +861,9 @@ class UpdateExecutor:
         command = [str(arg) for arg in (script.get("command") or [])]
         command.extend(str(arg) for arg in plan.arguments)
         command = patch_nix_update_command(command, plan.package_data)
-        command = [rewrite_repo_path(arg, execution_root) for arg in command]
+        command = rewrite_command_paths(
+            command, execution_root, plan.package_data.get("flakeSource")
+        )
 
         env = make_nix_update_environment(pkg_name, plan.package_data, script)
         cwd = package_working_directory(
@@ -941,7 +950,9 @@ class UpdateExecutor:
                 command = [str(arg) for arg in (step.get("command") or [])]
                 command.extend(str(arg) for arg in plan.arguments)
                 command = patch_nix_update_command(command, plan.package_data)
-                command = [rewrite_repo_path(arg, execution_root) for arg in command]
+                command = rewrite_command_paths(
+                    command, execution_root, plan.package_data.get("flakeSource")
+                )
                 cwd = package_working_directory(
                     package_dir, command, step, execution_root
                 )
@@ -969,6 +980,9 @@ class UpdateExecutor:
                     *[str(arg) for arg in plan.arguments],
                 ]
                 command = patch_nix_update_command(command, plan.package_data)
+                command = rewrite_command_paths(
+                    command, execution_root, plan.package_data.get("flakeSource")
+                )
                 cwd = package_working_directory(
                     package_dir, command, {"kind": "legacy"}, execution_root
                 )
@@ -976,6 +990,13 @@ class UpdateExecutor:
                 update_file = Path(step)
                 if not update_file.is_absolute():
                     update_file = package_dir / update_file
+                update_file = Path(
+                    rewrite_repo_path(
+                        update_file,
+                        execution_root,
+                        plan.package_data.get("flakeSource"),
+                    )
+                )
                 if not update_file.exists():
                     raise RuntimeError(
                         f"{pkg_name}: updateScript file does not exist: {update_file}"
