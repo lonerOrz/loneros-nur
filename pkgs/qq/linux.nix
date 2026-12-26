@@ -21,6 +21,7 @@
   libkrb5,
   libnotify,
   libpulseaudio,
+  libsecret,
   libssh2,
   libuuid,
   libxdamage,
@@ -28,6 +29,7 @@
   nettle,
   nss,
   systemdLibs,
+  xdg-utils,
 
   pname,
   passthru,
@@ -71,6 +73,7 @@ stdenv.mkDerivation (finalAttrs: {
     libgcrypt
     libkrb5
     libpulseaudio
+    libsecret
     nss
     libxdamage
     nettle
@@ -95,11 +98,19 @@ stdenv.mkDerivation (finalAttrs: {
     rm -f $out/opt/QQ/resources/app/libssh2.so.1
     rm -f $out/opt/QQ/resources/app/avsdk/bugly/libssh2.so.1
 
+    # Remove duplicates shadowed by the app root copies resolved via RPATH.
+    rm -f \
+      $out/opt/QQ/resources/app/avsdk/bugly/libbugly.so \
+      $out/opt/QQ/resources/app/avsdk/bugly/libunwind.so.8 \
+      $out/opt/QQ/resources/app/avsdk/bugly/libunwind-x86_64.so.8 \
+      $out/opt/QQ/resources/app/AudioFoundation.dylib
+
     substituteInPlace $out/share/applications/qq.desktop \
       --replace-fail "/opt/QQ/qq" "$out/bin/qq" \
       --replace-fail "/usr/share" "$out/share"
 
     makeShellWrapper $out/opt/QQ/qq $out/bin/qq \
+      --prefix PATH : "${lib.makeBinPath [ xdg-utils ]}" \
       --prefix XDG_DATA_DIRS : "$GSETTINGS_SCHEMAS_PATH" \
       --prefix LD_LIBRARY_PATH : "$out/opt/QQ/resources/app/sharp-lib" \
       --prefix LD_PRELOAD : "${lib.makeLibraryPath [ libssh2 ]}/libssh2.so.1" \

@@ -24,6 +24,7 @@
   libkrb5,
   libnotify,
   libpulseaudio,
+  libsecret,
   libssh2,
   libuuid,
   libxdamage,
@@ -31,6 +32,7 @@
   nettle,
   nss,
   systemdLibs,
+  xdg-utils,
 
   commandLineArgs ? "",
   disableAutoUpdate ? true,
